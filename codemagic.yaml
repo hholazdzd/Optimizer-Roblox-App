@@ -18,10 +18,26 @@ workflows:
           /usr/libexec/PlistBuddy -c "Add :LSApplicationQueriesSchemes array" ios/App/App/Info.plist
           /usr/libexec/PlistBuddy -c "Add :LSApplicationQueriesSchemes:0 string shortcuts" ios/App/App/Info.plist
           /usr/libexec/PlistBuddy -c "Add :LSApplicationQueriesSchemes:1 string roblox" ios/App/App/Info.plist
-      - name: Sync web assets and build IPA
+      - name: Sync web assets and build .app
         script: |
           npx cap sync ios
-          xcodebuild -project "$XCODE_PROJECT" -scheme "$XCODE_SCHEME" -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+          xcodebuild -project "$XCODE_PROJECT" \
+            -scheme "$XCODE_SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Package .app into .ipa
+        script: |
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          if [ -z "$APP_PATH" ]; then
+            echo "No se encontro ningun archivo .app"
+            exit 1
+          fi
+          rm -rf build/ipa_out
+          mkdir -p build/ipa_out/Payload
+          cp -R "$APP_PATH" build/ipa_out/Payload/
+          cd build/ipa_out
+          zip -r -y "$CM_BUILD_DIR/RobloxOptimizer.ipa" Payload
     artifacts:
-      - build/Build/Products/Release-iphoneos/*.app
-      - "**/*.ipa"
+      - RobloxOptimizer.ipa
