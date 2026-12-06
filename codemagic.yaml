@@ -1,0 +1,27 @@
+workflows:
+  ios-capacitor-ipa:
+    name: Build iOS IPA with Capacitor
+    max_build_duration: 60
+    environment:
+      vars:
+        XCODE_PROJECT: "ios/App/App.xcodeproj"
+        XCODE_SCHEME: "App"
+    scripts:
+      - name: Install Capacitor & iOS platform
+        script: |
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/ios
+          npx cap add ios
+      - name: Allow shortcuts and roblox URL schemes in Info.plist
+        script: |
+          /usr/libexec/PlistBuddy -c "Delete :LSApplicationQueriesSchemes" ios/App/App/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :LSApplicationQueriesSchemes array" ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :LSApplicationQueriesSchemes:0 string shortcuts" ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :LSApplicationQueriesSchemes:1 string roblox" ios/App/App/Info.plist
+      - name: Sync web assets and build IPA
+        script: |
+          npx cap sync ios
+          xcodebuild -project "$XCODE_PROJECT" -scheme "$XCODE_SCHEME" -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+    artifacts:
+      - build/Build/Products/Release-iphoneos/*.app
+      - "**/*.ipa"
