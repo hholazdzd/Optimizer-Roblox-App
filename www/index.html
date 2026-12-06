@@ -1,1 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Roblox Optimizer PRO - iPadOS</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #141923;
+      --card-2: #1b2230;
+      --border: #263042;
+      --accent: #00e676;
+      --accent-dim: rgba(0, 230, 118, 0.14);
+      --warn: #ffb300;
+      --danger: #ff5252;
+      --info: #40c4ff;
+      --text: #eef2f7;
+      --muted: #93a1b5;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: env(safe-area-inset-top, 16px) 16px env(safe-area-inset-bottom, 28px); line-height: 1.4; touch-action: manipulation; }
+    .container { max-width: 980px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 16px; }
+    .brand h1 { margin: 0; font-size: 1.25rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge { font-size: 0.72rem; padding: 3px 8px; border-radius: 999px; background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(0, 230, 118, 0.35); font-weight: 600; }
+    .brand p { margin: 4px 0 0; font-size: 0.82rem; color: var(--muted); }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    button { border: 1px solid var(--border); background: var(--card-2); color: var(--text); padding: 10px 14px; border-radius: 11px; font-size: 0.88rem; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+    button:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); color: #06130b; border: none; font-weight: 700; }
+    .btn-info { background: rgba(64, 196, 255, 0.15); border-color: rgba(64, 196, 255, 0.4); color: var(--info); }
+    .btn-warn { background: rgba(255, 179, 0, 0.14); border-color: rgba(255, 179, 0, 0.4); color: var(--warn); }
+    .btn-danger { background: rgba(255, 82, 82, 0.15); border-color: rgba(255, 82, 82, 0.4); color: var(--danger); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; }
+    .card h2 { margin: 0 0 8px; font-size: 1rem; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sub { font-size: 0.8rem; color: var(--muted); margin: 0 0 12px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    label.field-label { font-size: 0.8rem; color: var(--muted); display: block; margin-bottom: 4px; }
+    input[type="number"], input[type="text"], select { width: 100%; background: var(--card-2); border: 1px solid var(--border); color: var(--text); padding: 9px 11px; border-radius: 10px; font-size: 0.9rem; }
+    .field { margin-bottom: 10px; flex: 1; min-width: 115px; }
+    .status-box { padding: 10px 12px; border-radius: 10px; background: var(--card-2); border-left: 4px solid var(--accent); font-size: 0.84rem; margin-top: 10px; }
+    .status-warn { border-left-color: var(--warn); }
+    .status-danger { border-left-color: var(--danger); }
+    .pill-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill { flex: 1; min-width: 90px; text-align: center; padding: 9px 10px; font-size: 0.82rem; }
+    .pill.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+    .check-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--card-2); border-radius: 10px; margin-bottom: 7px; font-size: 0.85rem; cursor: pointer; }
+    .check-item input { width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--accent); }
+    .progress-bar { height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; margin: 8px 0 10px; }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.2s ease; }
+    .timer-display { font-size: 1.7rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 1px; margin: 4px 0 10px; }
+    pre { background: #080b10; border: 1px solid var(--border); padding: 10px; border-radius: 10px; font-size: 0.77rem; overflow-x: auto; color: #b8f7d4; margin: 0 0 10px; white-space: pre-wrap; }
+    .log-list { max-height: 165px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+    .log-entry { background: var(--card-2); padding: 8px 10px; border-radius: 9px; font-size: 0.8rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .shortcut-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .tag { font-size: 0.74rem; background: var(--card-2); border: 1px solid var(--border); padding: 4px 8px; border-radius: 8px; color: var(--muted); }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #1e2636; color: var(--text); border: 1px solid var(--accent); padding: 10px 16px; border-radius: 999px; font-size: 0.84rem; z-index: 9999; display: none; max-width: 90%; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Roblox Optimizer PRO <span class="badge">23 Funciones • iPadOS</span></h1>
+        <p>Panel anti-calor y control de voltaje para iPad Air 4 • Atajo esperado: <b>ModoRoblox</b></p>
+      </div>
+      <div class="hero-actions">
+        <button type="button" class="btn-primary" id="btnRunShortcut">⚡ Ejecutar Atajo (1 Toque)</button>
+        <button type="button" class="btn-info" id="btnLaunchRoblox">🎮 Abrir Roblox</button>
+        <button type="button" class="btn-warn" id="btnClearCache">🧹 Limpiar Caché App</button>
+      </div>
+    </header>
 
+    <div class="grid">
+      <div class="card">
+        <h2>1. Perfiles de Rendimiento <span class="badge" id="profileBadge">Equilibrado</span></h2>
+        <p class="sub">Ajusta recomendaciones de brillo, bajo consumo y gráficos con 1 toque.</p>
+        <div class="pill-group">
+          <button type="button" class="pill" data-profile="ahorro">🔋 Ahorro Máximo</button>
+          <button type="button" class="pill active" data-profile="equilibrado">⚖️ Equilibrado</button>
+          <button type="button" class="pill" data-profile="pared">🔌 Enchufado</button>
+        </div>
+        <div class="status-box" id="profileOutput">Brillo: <b>45%</b> • Bajo Consumo: <b>ON</b> • Gráficos Roblox: <b>Manual 2 barras</b> • Volumen: <b>30%</b></div>
+      </div>
+
+      <div class="card">
+        <h2>2. Semáforo de Voltaje y Gráficos</h2>
+        <p class="sub">Evita apagones bruscos al abrir juegos pesados en iPad Air 4.</p>
+        <div class="row">
+          <div class="field">
+            <label class="field-label" for="batPercent">Batería actual (%)</label>
+            <input type="number" id="batPercent" min="1" max="100" value="75" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="isCharging">Cargador conectado</label>
+            <select id="isCharging">
+              <option value="no">No (Solo batería)</option>
+              <option value="si">Sí (Conectado a pared)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="gameLoad">Tipo de juego Roblox</label>
+            <select id="gameLoad">
+              <option value="ligero">Ligero (Obby / 2D)</option>
+              <option value="medio" selected>Medio (MM2 / Simulador)</option>
+              <option value="pesado">Pesado (DOORS / 3D intenso)</option>
+            </select>
+          </div>
+        </div>
+        <div class="status-box" id="batteryRiskBox"></div>
+      </div>
+
+      <div class="card">
+        <h2>3. Checklist Pre-Vuelo <span class="badge" id="preflightScore">0%</span></h2>
+        <p class="sub">Verifica estabilidad antes de entrar a partida.</p>
+        <div class="progress-bar"><div class="progress-fill" id="preflightBar"></div></div>
+        <label class="check-item"><input type="checkbox" class="pf-chk" /> Apps en segundo plano cerradas (Safari/YouTube)</label>
+        <label class="check-item"><input type="checkbox" class="pf-chk" /> Brillo entre 35% y 50% + Modo Bajo Consumo</label>
+        <label class="check-item"><input type="checkbox" class="pf-chk" /> VPN local pausada (si no es necesaria)</label>
+        <label class="check-item"><input type="checkbox" class="pf-chk" /> Parte trasera del iPad fría y sin funda gruesa</label>
+      </div>
+
+      <div class="card">
+        <h2>4. Control Térmico y Descansos</h2>
+        <p class="sub">Evita <i>thermal throttling</i> y caída de FPS por calor.</p>
+        <div class="timer-display" id="timerDisplay">25:00</div>
+        <div class="row">
+          <button type="button" class="btn-primary" id="btnTimer25">▶ 25 min</button>
+          <button type="button" id="btnTimer15">▶ 15 min</button>
+          <button type="button" class="btn-warn" id="btnTimerPause">⏸ Pausar</button>
+          <button type="button" id="btnTimerReset">↺ Reiniciar</button>
+        </div>
+        <div class="status-box status-warn" id="thermalTip">💡 Consejo: Si juegas más de 20 min seguidos, retira fundas gruesas para disipar calor del chip A14.</div>
+      </div>
+
+      <div class="card">
+        <h2>5. Red (Ping) y Accesos iPadOS</h2>
+        <p class="sub">Comprueba estabilidad de red y abre accesos rápidos.</p>
+        <div class="row">
+          <button type="button" class="btn-info" id="btnPing">📡 Medir Ping</button>
+          <button type="button" data-url="shortcuts://">⚙️ App Atajos</button>
+          <button type="button" id="btnBatteryGuide">🔋 Guía Batería</button>
+          <button type="button" id="btnWifiGuide">📶 Guía Wi-Fi</button>
+        </div>
+        <div class="status-box" id="pingOutput">Pulsa "Medir Ping" para comprobar respuesta de red.</div>
+        <div class="shortcut-tags">
+          <span class="tag">Atajo 1-Toque:</span>
+          <span class="tag">Bajo Consumo</span>
+          <span class="tag">Brillo 45%</span>
+          <span class="tag">No Molestar</span>
+          <span class="tag">Reducir Movimiento</span>
+          <span class="tag">Bluetooth OFF</span>
+          <span class="tag">Datos Reducidos</span>
+          <span class="tag">Rotación Fija</span>
+          <span class="tag">Abrir Roblox</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>6. Snippet Luau Ultra-Ligero</h2>
+        <p class="sub">Reduce carga gráfica en tus pruebas y experiencias propias de Roblox.</p>
+        <pre id="luauCode">-- Modo Ultra-Ligero FPS / Batería
+local Lighting = game:GetService("Lighting")
+Lighting.GlobalShadows = false
+Lighting.FogEnd = 9e9
+for _, v in ipairs(workspace:GetDescendants()) do
+    if v:IsA("ParticleEmitter") or v:IsA("Trail") then
+        v.Enabled = false
+    end
+end</pre>
+        <button type="button" class="btn-primary" id="btnCopyLuau">📋 Copiar Script Luau</button>
+      </div>
+
+      <div class="card">
+        <h2>7. Bitácora de Sesiones</h2>
+        <p class="sub">Guarda qué ajuste gráfico dio mejor estabilidad en cada juego.</p>
+        <div class="row">
+          <div class="field"><input type="text" id="logGame" placeholder="Ej: DOORS / MM2" /></div>
+          <div class="field">
+            <select id="logResult">
+              <option value="Estable (Gráficos 1-2)">✅ Estable (Gráficos 1-2)</option>
+              <option value="Calor moderado">🌡️ Calor moderado</option>
+              <option value="Lag de red">📡 Lag de red</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" class="btn-info" id="btnAddSession">+ Guardar Sesión</button>
+        <div class="log-list" id="sessionList"></div>
+      </div>
+
+      <div class="card">
+        <h2>8. Detector de Apagones</h2>
+        <p class="sub">Registra cortes repentinos para detectar patrones de voltaje.</p>
+        <div class="row">
+          <button type="button" class="btn-danger" id="btnRecordShutdown">⚠️ Registrar Apagón Ahora</button>
+          <button type="button" id="btnClearShutdowns">Borrar Historial</button>
+        </div>
+        <div class="status-box status-danger" id="shutdownPattern">Sin apagones registrados aún.</div>
+        <div class="log-list" id="shutdownList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const SHORTCUT_NAME = "ModoRoblox";
+      const memoryStore = {};
+      function readStore(k) { try { return localStorage.getItem(k); } catch (_) { return memoryStore[k] || null; } }
+      function writeStore(k, v) { try { localStorage.setItem(k, v); } catch (_) { memoryStore[k] = v; } }
+      function removeStore(k) { try { localStorage.removeItem(k); } catch (_) { delete memoryStore[k]; } }
+
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        if (!t) return;
+        t.textContent = msg;
+        t.style.display = "block";
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(function () { t.style.display = "none"; }, 2800);
+      }
+
+      function openScheme(url, label) {
+        showToast(label);
+        const a = document.createElement("a");
+        a.href = url;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+
+      function runShortcut() { openScheme("shortcuts://run-shortcut?name=" + encodeURIComponent(SHORTCUT_NAME), "Abriendo Atajo '" + SHORTCUT_NAME + "'..."); }
+      function launchRoblox() { openScheme("roblox://", "Abriendo Roblox..."); }
+      function clearAppCache() {
+        try { sessionStorage.clear(); } catch (_) {}
+        if ("caches" in window && typeof caches.keys === "function") {
+          caches.keys().then(function (keys) { keys.forEach(function (k) { caches.delete(k); }); }).catch(function () {});
+        }
+        showToast("Caché temporal de la app limpiada.");
+      }
+
+      function setProfile(mode) {
+        document.querySelectorAll(".pill").forEach(function (p) { p.classList.toggle("active", p.getAttribute("data-profile") === mode); });
+        const badge = document.getElementById("profileBadge");
+        const out = document.getElementById("profileOutput");
+        if (mode === "ahorro") {
+          badge.textContent = "Ahorro Máximo";
+          out.innerHTML = "Brillo: <b>35%</b> • Bajo Consumo: <b>ON</b> • Gráficos Roblox: <b>Manual 1 barra</b> • Bluetooth: <b>OFF</b>";
+        } else if (mode === "equilibrado") {
+          badge.textContent = "Equilibrado";
+          out.innerHTML = "Brillo: <b>45%</b> • Bajo Consumo: <b>ON</b> • Gráficos Roblox: <b>Manual 2 barras</b> • Volumen: <b>30%</b>";
+        } else {
+          badge.textContent = "Enchufado";
+          out.innerHTML = "Brillo: <b>60%</b> • Bajo Consumo: <b>Opcional</b> • Gráficos Roblox: <b>Manual 3 barras</b> • No Molestar: <b>ON</b>";
+        }
+        showToast("Perfil cambiado a: " + badge.textContent);
+      }
+
+      function evaluateBattery() {
+        const batInput = document.getElementById("batPercent");
+        const chgSelect = document.getElementById("isCharging");
+        const loadSelect = document.getElementById("gameLoad");
+        const box = document.getElementById("batteryRiskBox");
+        if (!batInput || !chgSelect || !loadSelect || !box) return;
+        let bat = parseInt(batInput.value || "50", 10);
+        if (isNaN(bat)) bat = 50;
+        bat = Math.max(1, Math.min(100, bat));
+        const charging = chgSelect.value === "si";
+        const load = loadSelect.value;
+        const recGraphics = load === "ligero" ? "2-3 barras" : (load === "medio" ? "1-2 barras" : "1 barra (Mínimo)");
+        box.className = "status-box";
+        if (charging) {
+          box.innerHTML = "🟢 <b>Riesgo Bajo (Enchufado):</b> Suministro estable. Usa <b>" + recGraphics + "</b> y evita cubrir la parte trasera para no calentar la batería.";
+        } else if (bat < 45 || (bat < 65 && load === "pesado")) {
+          box.classList.add("status-danger");
+          box.innerHTML = "🔴 <b>Riesgo Alto de Apagón:</b> Con " + bat + "% sin cargador, un juego " + load + " puede provocar caída de voltaje. <b>Conecta el cargador</b> y fija gráficos en <b>1 barra</b>.";
+        } else {
+          box.classList.add("status-warn");
+          box.innerHTML = "🟡 <b>Precaución Moderada:</b> Activa Modo de Bajo Consumo, baja el brillo al 40% y usa <b>" + recGraphics + "</b>.";
+        }
+      }
+
+      function updatePreflight() {
+        const checks = document.querySelectorAll(".pf-chk");
+        if (!checks.length) return;
+        const done = Array.from(checks).filter(function (c) { return c.checked; }).length;
+        const pct = Math.round((done / checks.length) * 100);
+        document.getElementById("preflightScore").textContent = pct + "%";
+        document.getElementById("preflightBar").style.width = pct + "%";
+      }
+
+      let timerSeconds = 25 * 60;
+      let timerInterval = null;
+      function renderTimer() {
+        const m = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+        const s = String(timerSeconds % 60).padStart(2, "0");
+        document.getElementById("timerDisplay").textContent = m + ":" + s;
+      }
+      function startTimer(mins) {
+        clearInterval(timerInterval);
+        if (mins) timerSeconds = mins * 60;
+        renderTimer();
+        showToast("Temporizador iniciado (" + (mins || Math.ceil(timerSeconds / 60)) + " min).");
+        timerInterval = setInterval(function () {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            renderTimer();
+            if (timerSeconds === 300) document.getElementById("thermalTip").innerHTML = "⚠️ Quedan 5 minutos para descanso térmico. Revisa si el iPad está tibio.";
+          } else {
+            clearInterval(timerInterval);
+            showToast("⏰ ¡Tiempo de descanso térmico! Deja enfriar el iPad 5 minutos.");
+          }
+        }, 1000);
+      }
+      function pauseTimer() { clearInterval(timerInterval); showToast("Temporizador pausado."); }
+      function resetTimer() { clearInterval(timerInterval); timerSeconds = 25 * 60; renderTimer(); showToast("Temporizador reiniciado a 25:00."); }
+
+      function runPingTest() {
+        const out = document.getElementById("pingOutput");
+        out.textContent = "Midiendo latencia...";
+        const start = performance.now();
+        fetch("https://www.apple.com/favicon.ico?_=" + Date.now(), { mode: "no-cors", cache: "no-store" })
+          .then(function () {
+            const ms = Math.round(performance.now() - start);
+            const quality = ms < 70 ? "Excelente 🟢" : (ms < 140 ? "Aceptable 🟡" : "Alta latencia 🔴");
+            out.innerHTML = "Latencia estimada: <b>" + ms + " ms</b> (" + quality + ")";
+          })
+          .catch(function () { out.innerHTML = "⚠️ Sin respuesta de red. Revisa tu Wi-Fi o perfil VPN."; });
+      }
+
+      function copyLuau() {
+        const code = document.getElementById("luauCode").textContent;
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(code).then(function () { showToast("Script Luau copiado."); }).catch(function () { showToast("Selecciona y copia el código Luau."); });
+        } else {
+          showToast("Selecciona y copia el código Luau.");
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function renderSessions() {
+        let list = [];
+        try { list = JSON.parse(readStore("rbx_sessions") || "[]"); } catch (_) { list = []; }
+        const container = document.getElementById("sessionList");
+        container.innerHTML = list.map(function (item, idx) {
+          return '<div class="log-entry"><span><b>' + escapeHtml(item.game) + '</b> • ' + escapeHtml(item.result) + ' <small style="color:var(--muted)">(' + escapeHtml(item.date) + ')</small></span><button type="button" class="btn-del-session" data-idx="' + idx + '" style="padding:3px 8px;font-size:0.75rem;">✕</button></div>';
+        }).join("");
+        container.querySelectorAll(".btn-del-session").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const i = parseInt(btn.getAttribute("data-idx"), 10);
+            list.splice(i, 1);
+            writeStore("rbx_sessions", JSON.stringify(list));
+            renderSessions();
+          });
+        });
+      }
+
+      function addSessionLog() {
+        const input = document.getElementById("logGame");
+        const sel = document.getElementById("logResult");
+        const game = (input.value || "").trim() || "Roblox General";
+        let list = [];
+        try { list = JSON.parse(readStore("rbx_sessions") || "[]"); } catch (_) { list = []; }
+        list.unshift({ game: game, result: sel.value, date: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+        writeStore("rbx_sessions", JSON.stringify(list.slice(0, 15)));
+        input.value = "";
+        renderSessions();
+        showToast("Sesión guardada.");
+      }
+
+      function renderShutdowns() {
+        let list = [];
+        try { list = JSON.parse(readStore("rbx_shutdowns") || "[]"); } catch (_) { list = []; }
+        const pattern = document.getElementById("shutdownPattern");
+        const container = document.getElementById("shutdownList");
+        if (!list.length) {
+          pattern.textContent = "Sin apagones registrados aún.";
+        } else {
+          const unplugged = list.filter(function (x) { return !x.charging; }).length;
+          const avgBat = Math.round(list.reduce(function (a, b) { return a + b.bat; }, 0) / list.length);
+          pattern.innerHTML = "Total: <b>" + list.length + "</b> apagones • Promedio batería: <b>" + avgBat + "%</b> (" + unplugged + " sin cargador).";
+        }
+        container.innerHTML = list.map(function (item) {
+          return '<div class="log-entry"><span>⚠️ Corte con <b>' + item.bat + '%</b> (' + (item.charging ? "Enchufado" : "Sin cargador") + ')</span><small style="color:var(--muted)">' + escapeHtml(item.time) + '</small></div>';
+        }).join("");
+      }
+
+      function recordShutdown() {
+        const bat = parseInt(document.getElementById("batPercent").value || "50", 10) || 50;
+        const charging = document.getElementById("isCharging").value === "si";
+        let list = [];
+        try { list = JSON.parse(readStore("rbx_shutdowns") || "[]"); } catch (_) { list = []; }
+        list.unshift({ bat: bat, charging: charging, time: new Date().toLocaleDateString() + " " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+        writeStore("rbx_shutdowns", JSON.stringify(list.slice(0, 20)));
+        renderShutdowns();
+        showToast("Apagón registrado.");
+      }
+
+      function clearShutdowns() { removeStore("rbx_shutdowns"); renderShutdowns(); showToast("Historial borrado."); }
+
+      function init() {
+        document.getElementById("btnRunShortcut").addEventListener("click", runShortcut);
+        document.getElementById("btnLaunchRoblox").addEventListener("click", launchRoblox);
+        document.getElementById("btnClearCache").addEventListener("click", clearAppCache);
+        document.querySelectorAll(".pill").forEach(function (btn) { btn.addEventListener("click", function () { setProfile(btn.getAttribute("data-profile")); }); });
+        document.getElementById("batPercent").addEventListener("input", evaluateBattery);
+        document.getElementById("isCharging").addEventListener("change", evaluateBattery);
+        document.getElementById("gameLoad").addEventListener("change", evaluateBattery);
+        document.querySelectorAll(".pf-chk").forEach(function (chk) { chk.addEventListener("change", updatePreflight); });
+        document.getElementById("btnTimer25").addEventListener("click", function () { startTimer(25); });
+        document.getElementById("btnTimer15").addEventListener("click", function () { startTimer(15); });
+        document.getElementById("btnTimerPause").addEventListener("click", pauseTimer);
+        document.getElementById("btnTimerReset").addEventListener("click", resetTimer);
+        document.getElementById("btnPing").addEventListener("click", runPingTest);
+        document.querySelectorAll("button[data-url]").forEach(function (btn) { btn.addEventListener("click", function () { openScheme(btn.getAttribute("data-url"), "Abriendo acceso..."); }); });
+        document.getElementById("btnBatteryGuide").addEventListener("click", function () { showToast("Revisa Ajustes > Batería o Privacidad > Análisis."); });
+        document.getElementById("btnWifiGuide").addEventListener("click", function () { showToast("Activa Modo de datos reducidos en Ajustes > Wi-Fi."); });
+        document.getElementById("btnCopyLuau").addEventListener("click", copyLuau);
+        document.getElementById("btnAddSession").addEventListener("click", addSessionLog);
+        document.getElementById("btnRecordShutdown").addEventListener("click", recordShutdown);
+        document.getElementById("btnClearShutdowns").addEventListener("click", clearShutdowns);
+        evaluateBattery(); updatePreflight(); renderTimer(); renderSessions(); renderShutdowns();
+      }
+
+      if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", init); } else { init(); }
+    })();
+  </script>
+</body>
+</html>
